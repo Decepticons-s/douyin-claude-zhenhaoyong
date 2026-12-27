@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>克劳德真好用</title>
+<meta name="description" content="大模型原理、Claude Code 和 OpenClaw 实战。把弄明白的画成图、写成手记。">
+<link rel="canonical" href="https://www.great-router.com/vibe/">
+<meta property="og:title" content="克劳德真好用">
+<meta property="og:description" content="大模型原理、Claude Code 和 OpenClaw 实战。把弄明白的画成图、写成手记。">
+<meta property="og:url" content="https://www.great-router.com/vibe/">
+<meta name="theme-color" content="#fff0c2">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'><path fill='%23e8743b' d='M2 8h18v12H2z'/><path fill='%235b3a2e' d='M0 6h22v3H0zM4 1h14v5H4z'/><path fill='%2320182c' d='M3 10h16v1h-1v3h-6v-3h-2v3H4v-3H3z'/></svg>">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;
+  --bg:#fff0c2;--paper:#fffaf0;--ink:#18204a;--soft:#4c5379;
+  --blue:#2446ad;--blue-d:#19338a;--line:#b9c8ff;--orange:#e8743b;--mint:#bfe3cf;
+  --r:20px;--gap:20px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{margin:0;background:var(--bg);color:var(--ink);overflow-x:clip;
+  font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p{margin:0}
+h1,h2{font-weight:900;line-height:1.16;letter-spacing:-.02em}
+h2{font-size:clamp(32px,4.4vw,52px)}
+h3{font-size:21px;line-height:1.35;font-weight:800}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.wrap{width:min(1240px,100% - 48px);margin-inline:auto}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;z-index:20;background:#fff;padding:12px}
+
+header{position:sticky;top:0;z-index:10;background:var(--bg)}
+header .wrap{display:flex;align-items:center;gap:8px;height:76px}
+.logo{display:flex;align-items:center;gap:12px;font-weight:900;font-size:20px;margin-right:auto;min-height:44px}
+.logo canvas{width:44px;height:44px;image-rendering:pixelated}
+nav{display:flex}
+nav a{padding:10px 16px;font-weight:600}
+nav a:hover{color:var(--blue);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:14px;font-weight:700;border:0;font:inherit;font-weight:700;cursor:pointer;background:var(--blue);color:#fff;transition:transform .2s,background .2s}
+.btn:hover{background:var(--blue-d);transform:translateY(-2px)}
+.btn.sm{min-height:44px;padding:0 20px}
+.link{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+
+main{position:relative;isolation:isolate}
+#rail{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;overflow:hidden}
+
+.hero{position:relative;min-height:min(860px,calc(100svh - 76px));display:grid;align-items:center}
+.hero .copy{position:relative;z-index:2;max-width:530px;padding-block:40px 90px;pointer-events:none}
+.hero .copy a{pointer-events:auto}
+h1{font-size:clamp(42px,5.7vw,80px)}
+.hero p{font-size:18px;color:var(--soft);margin:24px 0 32px;max-width:26em}
+.cta{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
+#scene{position:absolute;right:0;bottom:0;height:100%;aspect-ratio:340/280;max-width:66vw;object-fit:contain;object-position:right bottom;image-rendering:pixelated;touch-action:pan-y}
+.tip{position:absolute;z-index:2;left:62%;bottom:24px;transform:translateX(-50%);background:var(--paper);border-radius:12px;padding:8px 16px;font-size:14px;color:var(--soft);white-space:nowrap}
+@media(hover:hover) and (pointer:fine){#scene{cursor:none}}
+
+section.s{padding-block:112px}
+.head{max-width:620px;margin-bottom:44px}
+.head p{margin-top:16px;font-size:17px;color:var(--soft)}
+
+.eps{display:grid;gap:var(--gap);grid-template-columns:repeat(6,minmax(0,1fr))}
+.ep{grid-column:span 2;background:var(--blue);color:#fff;border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .25s}
+.ep:nth-child(-n+2){grid-column:span 3}
+.ep:hover{transform:translateY(-6px)}
+.ep svg{display:block;width:100%;height:210px;background:
+  linear-gradient(#ffffff14 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,#ffffff14 1px,transparent 1px) 0 0/20px 20px,var(--blue-d);
+  fill:none;stroke:#dfe7ff;stroke-width:2}
+.ep:nth-child(-n+2) svg{height:270px}
+.ep svg .o{stroke:#ffb27d}.ep svg .f{fill:#ffb27d;stroke:none}
+.ep div{padding:22px 24px 24px;display:flex;flex-direction:column;gap:8px;flex:1}
+.ep span{color:#d3deff;font-size:14px;margin-top:auto}
+
+.notes{display:grid;gap:var(--gap);grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.big{background:var(--orange);color:#1d1230;border-radius:var(--r);padding:36px;display:flex;flex-direction:column;gap:18px;transition:transform .25s}
+.big:hover{transform:translateY(-6px)}
+.big strong{font-size:clamp(60px,8vw,104px);line-height:1;font-weight:900;letter-spacing:-.04em}
+.big h3{font-size:28px}
+.big span{margin-top:auto;font-weight:700}
+.list{background:var(--paper);border-radius:var(--r);padding:12px 32px}
+.list a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;padding:22px 0;border-bottom:2px solid #f0e3bd}
+.list a:last-child{border:0}
+.list a:hover h3{color:var(--blue)}
+.list p{color:var(--soft);font-size:15px;grid-column:1}
+.list b{grid-row:1/3;grid-column:2;align-self:center;text-align:right;font-size:22px;line-height:1.1}
+.list small{display:block;font-size:13px;font-weight:500;color:var(--soft);margin-top:4px}
+.ask{margin-top:var(--gap);background:var(--mint);border-radius:var(--r);padding:30px 36px;display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between}
+.ask p{color:#2c4a52}.ask q{display:block;font-size:clamp(21px,2.6vw,30px);font-weight:900;line-height:1.35;quotes:"「" "」"}
+
+.svc{display:grid;gap:var(--gap);grid-template-columns:repeat(3,minmax(0,1fr))}
+.svc a{background:var(--paper);border-radius:var(--r);padding:28px;display:flex;flex-direction:column;gap:12px;transition:transform .25s}
+.svc a:hover{transform:translateY(-6px)}
+.svc canvas{width:96px;height:96px;image-rendering:pixelated;margin-bottom:12px}
+.svc p{color:var(--soft)}.svc b{margin-top:auto;padding-top:14px;color:var(--blue)}
+
+footer{background:var(--blue-d);color:#fff;padding-block:72px 40px;position:relative}
+.wx{display:flex;flex-wrap:wrap;align-items:center;gap:20px;margin-top:36px}
+.wx svg{width:72px;height:72px;flex:none}
+.wx span{display:block;font-size:15px;color:#d3deff}
+.wx strong{display:block;font-size:34px;line-height:1.2;font-weight:900}
+.wx .btn{margin-left:20px}
+footer .btn{background:var(--bg);color:var(--ink)}footer .btn:hover{background:#fff}
+footer small{display:block;margin-top:56px;font-size:14px;color:#c1cffb}
+
+@media(max-width:900px){
+  .wrap{width:calc(100% - 40px)}
+  nav{display:none}
+  .hero{display:flex;flex-direction:column-reverse;align-items:stretch;min-height:0;padding-top:28px}
+  .hero .wrap{margin-inline:auto}
+  .hero .copy{padding-block:0 8px;max-width:none}
+  .hero p{margin:18px 0 24px;font-size:17px}
+  #scene{position:static;display:block;width:100%;max-width:none;height:auto;margin-top:-12px}
+  .tip{display:none}
+  section.s{padding-block:76px}
+  .head{padding-right:44px;margin-bottom:32px}
+  .eps,.notes,.svc{grid-template-columns:minmax(0,1fr)}
+  .ep,.ep:nth-child(-n+2){grid-column:auto}
+  .ep svg,.ep:nth-child(-n+2) svg{height:190px}
+  .wx .btn{margin-left:0;width:100%}
+  .big{padding:28px}.list{padding:8px 22px}.ask{padding:26px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header><div class="wrap">
+  <a class="logo" href="#main"><canvas width="22" height="22" data-i="face"></canvas>克劳德真好用</a>
+  <nav aria-label="主导航"><a href="#videos">视频</a><a href="#notes">实战手记</a><a href="#services">服务</a></nav>
+  <a class="btn sm" href="https://www.douyin.com/user/MS4wLjABAAAAp8pkkA8xJzA9ig3g8M0Y7Q4G-Wb7HM5fuq8oXfedg-4">抖音关注</a>
+</div></header>
+
+<main id="main">
+<svg id="rail" aria-hidden="true"></svg>
+<section class="hero">
+  <canvas id="scene" width="340" height="280" role="img" aria-label="像素画：戴礼帽和墨镜的橙色方块侦探坐在山坡上用电脑，手里拿着放大镜"></canvas>
+  <div class="wrap"><div class="copy">
+    <h1>AI 背后的<br>门道，照一照<br>就清楚。</h1>
+    <p>大模型为什么一个字一个字地蹦？Claude Code 怎么连着干一小时？我把弄明白的画成图、写成手记。</p>
+    <div class="cta"><a class="btn" href="#videos">从第一条视频看起</a><a class="link" href="#notes">翻翻实战手记</a></div>
+  </div></div>
+  <div class="tip">移动放大镜，看看画面背后的图纸</div>
+</section>
+
+<section class="s" id="videos"><div class="wrap">
+  <div class="head"><h2>Vibe 知识大赏</h2><p>一条视频讲清一个大模型问题，全部用蓝图画出来。</p></div>
+  <div class="eps" id="eps"></div>
+</div></section>
+
+<section class="s" id="notes"><div class="wrap">
+  <div class="head"><h2>自己跑过，<br>才写下来。</h2><p>用 Claude Code 和 OpenClaw 干活时，记下的发现和意外。</p></div>
+  <div class="notes">
+    <a class="big" href="https://www.douyin.com/note/7636043820812504319"><strong>9.5 万</strong><h3>AI 的意义是什么？</h3><p>1848 年，铝贵到要放在华盛顿纪念碑塔顶。电解法出现后，它成了巧克力的包装纸。智能，也在走铝的老路。</p><span>播放最高的一篇，去抖音读</span></a>
+    <div class="list" id="list"></div>
+  </div>
+  <div class="ask"><div><p>每次和 AI 聊完，先别急着关，问它一句：</p><q id="q">你现在最不自信的事情是什么？</q></div><button class="btn" type="button" data-copy="q">复制这句话</button></div>
+</div></section>
+
+<section class="s" id="services"><div class="wrap">
+  <div class="head"><h2>想自己上手，<br>我陪你走一段。</h2></div>
+  <div class="svc">
+    <a href="#contact"><canvas width="24" height="24" data-i="book"></canvas><h3>Codex / Claude 陪跑</h3><p>从安装到做出第一个能用的东西，按你手上的事情来教。</p><b>联系我聊聊</b></a>
+    <a href="#contact"><canvas width="24" height="24" data-i="mac"></canvas><h3>OpenClaw 部署</h3><p>装好、接入飞书、跑通自动化流程。杭州可以上门。</p><b>说说你的需求</b></a>
+    <a href="https://shop.great-router.com/products"><canvas width="24" height="24" data-i="shop"></canvas><h3>AI 订阅商店</h3><p>ChatGPT、Claude 等订阅，质保和售后写在商品页上。</p><b>去商店看看</b></a>
+  </div>
+</div></section>
+</main>
+
+<footer id="contact"><div class="wrap">
+  <h2>有想做的东西？<br>加我微信聊。</h2>
+  <div class="wx">
+    <svg viewBox="0 0 64 64" role="img" aria-label="微信"><rect width="64" height="64" rx="15" fill="#07c160"/><g fill="#fff"><path d="M26 14C16.600 14 9 20.300 9 28c0 4.300 2.400 8.100 6.100 10.700L13.600 44l6-3.100c2 .6 4.200.9 6.400.9h1.200A13 13 0 0 1 26.700 38c0-7.500 7.200-13.500 16-13.500h.1C41.200 18.500 34.300 14 26 14Z"/><path d="M55 38c0-6-5.600-10.800-12.500-10.800S30 32 30 38s5.600 10.800 12.500 10.800c1.700 0 3.300-.3 4.800-.8l4.700 2.500-1.200-4.200C53.400 44.300 55 41.300 55 38Z"/></g><g fill="#07c160"><circle cx="20.500" cy="24" r="2.200"/><circle cx="31.500" cy="24" r="2.200"/><circle cx="38.500" cy="35" r="1.800"/><circle cx="46.500" cy="35" r="1.800"/></g></svg>
+    <div><span>微信号</span><strong id="wx">soranxai</strong></div>
+    <button class="btn" type="button" data-copy="wx">复制微信号</button>
+  </div>
+  <small>个人内容账号，与 Anthropic 无隶属关系。播放数截至 2026 年 12 月 27 日。</small>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s), still=matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ---------- 内容：改这里 ---------- */
+const V='https://www.douyin.com/video/',N='https://www.douyin.com/note/';
+const chips=(x,y,c,r,w,g)=>Array.from({length:c*r},(_,i)=>`<rect x="${x+i%c*(w+g)}" y="${y+(i/c|0)*(w+g)}" width="${w}" height="${w}"/>`).join('');
+const eps=[
+ ['大模型，一定要用 GPU 吗？','3553','7701553122858739919',`<rect x="110" y="35" width="180" height="140"/>${chips(124,49,7,5,16,7)}<path d="M20 60h90M20 105h90M20 150h90M290 60h90M290 105h90M290 150h90"/><g class="o"><circle cx="345" cy="28" r="16"/><path d="M341 24q4-6 8 0t-4 7v3M290 42l40-10"/></g>`],
+ ['不切的晶圆','2654','7702343935494147554',`<circle cx="200" cy="105" r="86"/><path d="M200 191v-9M150 36v138M175 23v164M200 19v163M225 23v164M250 36v138M131 55h138M118 80h164M114 105h172M118 130h164M131 155h138"/><rect class="o" x="150" y="55" width="100" height="100" stroke-width="4"/>`],
+ ['能不能让光来算？','1325','7704219024363964328',`<path d="M30 105h110"/><path d="M200 45 260 160H140Z"/><g class="o"><path d="M140 105l36-12 48 0 146-45M224 93l146 12M224 93l146 62"/></g><rect x="20" y="90" width="26" height="30"/>`],
+ ['大模型回答你，为什么一个字一个字地蹦','768','7701686483510866851',`<rect x="40" y="70" width="50" height="60"/><rect x="104" y="70" width="50" height="60"/><rect x="168" y="70" width="50" height="60"/><rect class="o" x="232" y="70" width="50" height="60" stroke-dasharray="7 5"/><path d="M54 100h22M118 100h22M182 100h22"/><path class="o" d="M193 60q32-40 64 0M250 53l7 8 5-10"/><rect class="f" x="300" y="78" width="6" height="44"/>`],
+ ['参数不搬，能不能在存储里算？','404','7702621037242429928',`<path d="M20 60h120l50-30M205 60h175M20 160h120M260 160h120M380 60v100M20 60v100"/><circle cx="200" cy="150" r="54"/><path d="M165 145q35-32 70 0"/><path class="o" d="M200 168l-26-32" stroke-width="4"/><circle class="f" cx="200" cy="168" r="5"/>`]];
+$('#eps').innerHTML=eps.map(([t,n,id,s])=>`<a class="ep" href="${V+id}"><svg viewBox="0 0 400 210" aria-hidden="true">${s}</svg><div><h3>${t}</h3><span>${n} 次播放，去抖音看</span></div></a>`).join('');
+const notes=[
+ ['Claude Code 一次对话，连续干了一小时','输出 100 多 k，用掉 140M token，Pro 额度只走了 8%。','2.8 万','7632667275103836843'],
+ ['三个窗口互相传话，不如让它自己循环','管理、审查、开发原本靠我复制粘贴，后来交给了 loop。','3681','7633267357376374763'],
+ ['我一直说不会，它就自己把项目部署好了','OpenClaw 自己装 Docker、拉源码，最后给了我端口。','1729','7610643081440094186'],
+ ['下楼扔垃圾，顺手用手机写代码','OpenClaw、Discord 加 tmux，电脑开着就行。','38','7611450983297959017']];
+$('#list').innerHTML=notes.map(([t,p,n,id])=>`<a href="${N+id}"><h3>${t}</h3><p>${p}</p><b>${n}<small>次播放</small></b></a>`).join('');
+
+/* ---------- 像素工具 ---------- */
+const pen=c=>{const g=c.getContext('2d');return{g,
+  r(x,y,w,h,f){g.fillStyle=f;g.fillRect(x|0,y|0,w|0,h|0)},
+  d(cx,cy,r,f,k=1){g.fillStyle=f;for(let y=-r;y<=r;y++){const w=Math.sqrt(r*r-y*y)|0;g.fillRect(cx-w|0,cy+y*k|0,w*2+1,1)}}}};
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const O='#e8743b',OD='#bd5128',OL='#ff9a5c',K='#20182c',H='#5b3a2e',HD='#3f2723',HL='#7a5140',W='#fffaf0';
+
+/* 侦探：身体、手臂、礼帽、墨镜 */
+function hero(p,x,y){const r=(a,b,w,h,f)=>p.r(x+a,y+b,w,h,f);
+  r(12,72,14,20,OD);r(32,72,14,20,O);r(62,72,14,20,OD);r(82,72,14,20,O);
+  r(8,88,20,6,K);r(30,88,18,6,K);r(60,88,18,6,K);r(80,88,18,6,K);
+  r(4,14,100,62,O);r(4,14,100,5,OL);r(94,14,10,62,OD);r(4,70,100,6,OD);
+  r(-10,42,16,16,O);r(-10,54,16,4,OD);
+  for(let i=0;i<26;i++)r(8+rnd()*84,44+rnd()*24,3,1,i%2?OL:OD);
+  // 礼帽
+  r(-8,6,124,10,H);r(-8,6,124,3,HL);r(-4,16,116,3,HD);
+  r(16,-26,76,32,H);r(20,-31,66,6,H);r(22,-31,40,3,HL);r(82,-26,10,32,HD);r(16,-5,76,9,K);r(16,-5,76,2,O);
+  for(let i=0;i<5;i++)r(24+i*12,-22,2,14,i%2?HD:HL);
+  // 墨镜
+  r(8,26,92,5,K);r(16,31,34,5,K);r(20,36,28,5,K);r(24,41,20,4,K);r(58,31,34,5,K);r(62,36,28,5,K);r(66,41,20,4,K);
+  [[22,31],[26,35],[30,31],[64,31],[68,35],[72,31]].forEach(([a,b])=>r(a,b,4,4,W));
+  r(46,54,18,3,K);r(62,51,3,4,K);
+}
+function paint(){
+  const c=document.createElement('canvas');c.width=340;c.height=280;const p=pen(c),{r,d}=p;seed=7;
+  d(262,64,34,'#ffc35c');d(262,64,28,'#ffd787');
+  const cloud=(x,y,s)=>{d(x,y,6*s,W);d(x+10*s,y-4*s,8*s,W);d(x+21*s,y,6*s,W);r(x-6*s,y,33*s,6*s,W);r(x-2*s,y+6*s,24*s,2,'#dfe6ff')};
+  cloud(148,40,1);cloud(286,92,1);cloud(212,22,.7);
+  // 山
+  const ridge=(pts,f,l,snow)=>{for(let x=0;x<340;x++){let i=pts.findIndex(q=>q[0]>x);if(i<1)continue;const a=pts[i-1],b=pts[i],up=b[1]<a[1];
+    let y=a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);y=(y/3|0)*3+((x/4|0)%3);r(x,y,1,215-y,up?l:f);
+    if(snow&&y<snow)r(x,y,1,Math.min(16,snow-y+((x/3|0)%3)*2),W)}};
+  ridge([[70,215],[118,140],[146,166],[196,92],[232,136],[272,84],[318,146],[340,128]],'#6f8add','#93a9ec',112);
+  ridge([[40,215],[90,178],[130,190],[190,148],[240,180],[300,150],[340,172]],'#3d5dc0','#4f70d2',0);
+  // 山坡与崖壁
+  for(let x=14;x<340;x++){const e=x<60?((60-x)**2)/46:0,t=196+Math.sin(x/26)*4+e*.6|0,b=280-(x<70?(70-x)*1.1:0)|0;if(b<=t)continue;
+    r(x,t,1,b-t,'#c9683d');r(x,t,1,Math.min(b-t,18+((x/5|0)%4)*2),'#2f8f74');r(x,t,1,Math.min(b-t,5),'#5fc08d');r(x,t,1,2,'#a5e0a0')}
+  for(let i=0;i<130;i++){const x=50+rnd()*285,y=226+rnd()*50;r(x,y,8+rnd()*14,3,rnd()>.5?'#a94f30':'#e08a55')}
+  for(let i=0;i<110;i++){const x=48+rnd()*288,y=202+rnd()*10;r(x,y,2,4,rnd()>.5?'#8ad69a':'#1f7462')}
+  // 树
+  for(let y=70;y<206;y++){const x=306+Math.sin(y/19)*4;r(x,y,12,1,'#5b3a2e');r(x+8,y,4,1,'#3f2723')}
+  r(288,120,20,5,'#5b3a2e');r(316,112,18,5,'#5b3a2e');
+  const leaf=[];for(let i=0;i<60;i++){const a=rnd()*6.283,q=Math.sqrt(rnd());leaf.push([310+Math.cos(a)*q*50,84+Math.sin(a)*q*36])}
+  leaf.sort((a,b)=>b[1]-a[1]).forEach(([x,y],i)=>d(x|0,y|0,9+rnd()*5|0,i<22?'#17604f':i<44?'#24806a':'#3aa37f'));
+  for(let i=0;i<130;i++){const a=rnd()*6.283,q=Math.sqrt(rnd());r(306+Math.cos(a)*q*50,74+Math.sin(a)*q*32,3+rnd()*4,3,rnd()>.45?'#7fd094':'#c9ec9c')}
+  // 隧道口（铁轨从这里出发）
+  d(262,252,31,'#7a3a28');d(262,252,27,'#f0c48e');d(262,252,21,K);r(231,252,63,28,'#7a3a28');r(235,252,55,28,'#f0c48e');r(241,252,43,28,K);
+  for(let i=0;i<5;i++)r(235,254+i*6,6,1,'#7a3a28'),r(284,254+i*6,6,1,'#7a3a28');
+  // 信号灯
+  r(236,158,4,48,K);r(229,146,18,24,K);d(238,153,4,'#ff6a4d');d(238,163,4,'#7fe39a');
+  // 侦探
+  r(96,205,130,5,'#1f7462');hero(p,104,116);
+  // 木箱和电脑
+  r(74,186,54,28,'#b9804a');r(74,186,54,4,'#e0ab6c');r(74,199,54,2,'#7d5230');r(74,186,3,28,'#7d5230');r(125,186,3,28,'#7d5230');
+  r(72,180,52,6,'#9aa7cf');r(72,184,52,2,'#6c79a5');
+  for(let i=0;i<32;i++)r(68-i*.28+ (32-i)*0,148+i,46,1,i<2?'#e9eeff':'#c5cfee');d(86,164,4,'#fffaf0');
+  // 放大镜（手持）
+  r(214,150,14,14,O);r(214,161,14,3,OD);r(222,126,5,28,'#7d5230');r(222,126,2,28,'#e0ab6c');
+  d(224,110,19,'#fffaf0');d(224,110,15,'#19338a');r(214,103,14,2,'#8ff0b0');r(214,108,20,2,'#fffaf0');r(218,113,12,2,'#ffb27d');r(214,118,9,2,'#8ff0b0');
+  // 前景花草
+  [[60,214],[142,216],[196,214],[306,214]].forEach(([x,y])=>{for(let i=0;i<7;i++)r(x+i*3,y-(i%3)*4-4,2,10+(i%3)*4,i%2?'#5fc08d':'#1f7462');r(x+4,y-14,5,5,'#ffd787');r(x+14,y-10,5,5,W)});
+  return c;
+}
+/* 蓝图：由彩色画面自动描边 */
+function blueprint(src){
+  const w=src.width,h=src.height,a=src.getContext('2d').getImageData(0,0,w,h).data,c=document.createElement('canvas');c.width=w;c.height=h;
+  const g=c.getContext('2d'),o=g.createImageData(w,h),l=i=>a[i+3]?a[i]*.5+a[i+1]*.8+a[i+2]*.4:460;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,e=Math.max(x<w-1?Math.abs(l(i)-l(i+4)):0,y<h-1?Math.abs(l(i)-l(i+w*4)):0),grid=!(x%10)||!(y%10);
+    const k=e>95?[235,241,255]:e>45?[130,158,235]:grid?[48,82,188]:[31,62,160];o.data.set([...k,255],i)}
+  g.putImageData(o,0,0);return c;
+}
+const scene=$('#scene'),sg=scene.getContext('2d'),art=paint(),plan=blueprint(art);
+const lens={x:62,y:160,tx:62,ty:160,hand:false};
+function drawScene(){
+  const x=Math.round(lens.x),y=Math.round(lens.y),R=36;sg.clearRect(0,0,340,280);sg.drawImage(art,0,0);
+  for(let k=0;k<30;k++)pen(scene).r(x+25+k,y+25+k,7,7,k<4?K:k%6<3?'#7d5230':'#a56f42');
+  pen(scene).d(x,y,R+5,K);pen(scene).d(x,y,R+3,W);
+  for(let j=-R;j<=R;j++){const q=Math.sqrt(R*R-j*j)|0;sg.fillStyle='#1f3ea0';sg.fillRect(x-q,y+j,q*2+1,1);
+    const sx=Math.max(0,x-q),ex=Math.min(340,x+q+1),yy=y+j;if(ex>sx&&yy>=0&&yy<280)sg.drawImage(plan,sx,yy,ex-sx,1,sx,yy,ex-sx,1)}
+  pen(scene).r(x-24,y-22,10,3,'#ffffff');pen(scene).r(x-27,y-18,3,8,'#ffffff');
+}
+let seen=true,last=0;new IntersectionObserver(e=>{seen=e[0].isIntersecting}).observe(scene);
+function tick(t){
+  if(seen&&t-last>30){last=t;
+    if(!lens.hand&&!still.matches){lens.tx=62+Math.sin(t/2600)*14;lens.ty=160+Math.sin(t/1700)*12}
+    const dx=lens.tx-lens.x,dy=lens.ty-lens.y;if(Math.abs(dx)+Math.abs(dy)>.6){lens.x+=dx*(lens.hand?.45:.06);lens.y+=dy*(lens.hand?.45:.06);drawScene()}}
+  requestAnimationFrame(tick)}
+scene.addEventListener('pointermove',e=>{const b=scene.getBoundingClientRect(),k=Math.min(b.width/340,b.height/280);
+  lens.hand=true;lens.tx=340-(b.right-e.clientX)/k;lens.ty=280-(b.bottom-e.clientY)/k});
+scene.addEventListener('pointerleave',()=>{lens.hand=false});
+drawScene();requestAnimationFrame(tick);
+
+/* 小图标 */
+const icons={
+ face(p){const{r}=p;r(2,8,18,12,O);r(18,8,2,12,OD);r(0,6,22,3,H);r(4,1,14,5,H);r(4,4,14,2,K);r(3,10,16,1,K);r(4,11,6,3,K);r(12,11,6,3,K);r(5,11,2,1,W);r(13,11,2,1,W)},
+ book(p){const{r}=p;r(1,5,22,15,'#19338a');r(2,4,10,14,W);r(12,4,10,14,'#e6ecff');r(11,4,2,15,'#93a9ec');[7,10,13].forEach(y=>{r(4,y,6,1,'#6f8add');r(15,y,5,1,'#6f8add')});r(17,2,3,8,O)},
+ mac(p){const{r}=p;r(2,2,20,14,K);r(3,3,18,11,'#2446ad');r(5,5,7,1,'#8ff0b0');r(5,7,11,1,W);r(5,9,5,1,'#ffb27d');r(5,11,2,1,W);r(10,16,4,3,'#9aa7cf');r(6,19,12,2,'#c5cfee')},
+ shop(p){const{r}=p;r(3,9,18,13,'#e0ab6c');for(let i=0;i<5;i++)r(1+i*4.4,3,5,7,i%2?W:O);r(1,3,22,1,K);r(6,13,5,9,'#7d5230');r(13,13,6,5,'#93a9ec');r(2,22,20,1,K)}};
+document.querySelectorAll('[data-i]').forEach(c=>icons[c.dataset.i](pen(c)));
+
+/* ---------- 铁轨和小火车 ---------- */
+const rail=$('#rail'),main=$('#main');let path,len=0,cars=[],table=[];
+function lay(){
+  const w=main.clientWidth,h=main.offsetHeight,m=w<=900,b=scene.getBoundingClientRect(),o=main.getBoundingClientRect(),k=Math.min(b.width/340,b.height/280);
+  const sx=b.right-o.left-(340-262.5)*k,sy=b.bottom-o.top,g=m?18:34;
+  const P=[[sx,sy-14*k],[sx,sy+30]];
+  document.querySelectorAll('section.s').forEach((s,i)=>{const y=s.offsetTop,q=s.offsetHeight;
+    if(m)P.push([w-26,y+90],[w-26,y+q*.4],[w*.3,y+q*.66]);
+    else P.push([w*.82,y+190],[w*.2,y+q*.76])});
+  P.push([w*.5,h+60]);
+  let d=`M${P[0]}L${P[1]}`;for(let i=1;i<P.length-1;i++){const a=P[i],c=P[i+1],e=(c[1]-a[1])*.5;d+=`C${a[0]},${a[1]+e} ${c[0]},${c[1]-e} ${c}`}
+  const line=(s,c,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${s}" ${x}/>`;
+  const car=(c,t,n)=>`<g class="car"><rect x="${-n}" y="${-g*.52}" width="${n*2}" height="${g*1.04}" rx="4" fill="${c}"/><rect x="${-n+5}" y="${-g*.3}" width="${n*2-10}" height="${g*.6}" fill="${t}"/></g>`,n=m?14:25;
+  rail.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  rail.innerHTML=line(g*1.7,'#f7dd96')+line(g*1.35,'#b9804a',`stroke-dasharray="${m?4:7} ${m?8:13}"`)+line(g*.86,'#2446ad')+line(g*.86-(m?4:8),'#f7dd96')+line(g*.86-(m?4:8),'#b9804a',`stroke-dasharray="${m?4:7} ${m?8:13}"`)
+    +car('#ffc35c','#b57a1d',n)+car('#2f8f74','#17604f',n)+car('#e8743b','#5b3a2e',n);
+  path=rail.querySelector('path');len=path.getTotalLength();cars=[...rail.querySelectorAll('.car')];cars.gap=n*2+6;
+  table=Array.from({length:241},(_,i)=>path.getPointAtLength(len*i/240).y);
+  move();
+}
+/* 让火车始终在屏幕中段：按 y 坐标反查轨道长度 */
+let at=0,goal=0,busy=false;
+function move(){if(!path)return;const top=-main.getBoundingClientRect().top,y=top+innerHeight*.62;let i=table.findIndex(v=>v>y);if(i<0)i=240;
+  const a=table[i-1]??table[0],z=table[i];goal=Math.max(cars.gap*2.6,Math.min(len,len*(i-1+(z>a?Math.max(0,Math.min(1,(y-a)/(z-a))):0))/240));
+  if(!busy){busy=true;requestAnimationFrame(run)}}
+function run(){at+=(goal-at)*(still.matches?1:.12);
+  cars.forEach((c,i)=>{const s=Math.max(0,at-(2-i)*cars.gap),p=path.getPointAtLength(s),q=path.getPointAtLength(s+2),r=path.getPointAtLength(Math.max(0,s-2));
+    c.setAttribute('transform',`translate(${p.x} ${p.y}) rotate(${Math.atan2(q.y-r.y,q.x-r.x)*57.2958})`)});
+  if(Math.abs(goal-at)>.5)requestAnimationFrame(run);else busy=false}
+addEventListener('scroll',move,{passive:true});
+const ro=new ResizeObserver(lay);ro.observe(main);
+
+document.querySelectorAll('[data-copy]').forEach(b=>{const label=b.textContent,src=document.getElementById(b.dataset.copy);
+  b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(src.textContent);b.textContent='已复制'}catch{getSelection().selectAllChildren(src);b.textContent='已选中，请手动复制'}setTimeout(()=>b.textContent=label,2000)})});
+}
+</script>
+</body>
+</html>
