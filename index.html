@@ -102,6 +102,24 @@ section.s{padding-block:112px}
 .svc canvas{width:96px;height:96px;image-rendering:pixelated;margin-bottom:12px}
 .svc p{color:var(--soft)}.svc b{margin-top:auto;padding-top:14px;color:var(--blue)}
 
+.tiers{display:grid;gap:var(--gap);grid-template-columns:repeat(4,minmax(0,1fr))}
+.tier{background:var(--paper);border-radius:var(--r);padding:28px 24px;display:flex;flex-direction:column;gap:14px}
+.tier strong{font-size:30px;line-height:1.2;font-weight:900}
+.tier i{font-size:16px;font-style:normal;font-weight:500}
+.tier p{color:var(--soft)}
+.tier ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tier li{padding-left:22px;position:relative}
+.tier li::before{content:"";position:absolute;left:0;top:.55em;width:10px;height:10px;background:var(--orange)}
+.tier .btn{margin-top:auto;padding:0 12px}
+.tier small{font-size:14px;color:var(--soft)}
+.tier.hot{background:var(--blue);color:#fff}
+.tier.hot :is(p,small){color:#d3deff}
+.tier.hot .btn{background:var(--orange);color:#1d1230}.tier.hot .btn:hover{background:#f58a54}
+.strip{margin-top:var(--gap);background:var(--mint);border-radius:var(--r);padding:26px 32px;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;justify-content:space-between;transition:transform .25s}
+.strip:hover{transform:translateY(-4px)}
+.strip b{display:block;font-size:21px}
+.strip em{font-style:normal;font-weight:700;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+
 footer{background:var(--blue-d);color:#fff;padding-block:72px 40px;position:relative}
 .wx{display:flex;flex-wrap:wrap;align-items:center;gap:20px;margin-top:36px}
 .wx svg{width:72px;height:72px;flex:none}
@@ -111,6 +129,7 @@ footer{background:var(--blue-d);color:#fff;padding-block:72px 40px;position:rela
 footer .btn{background:var(--bg);color:var(--ink)}footer .btn:hover{background:#fff}
 footer small{display:block;margin-top:56px;font-size:14px;color:#c1cffb}
 
+@media(min-width:901px) and (max-width:1180px){.tiers{grid-template-columns:repeat(2,minmax(0,1fr))}nav a{padding:10px 9px}}
 @media(max-width:900px){
   .wrap{width:calc(100% - 40px)}
   nav{display:none}
@@ -124,6 +143,8 @@ footer small{display:block;margin-top:56px;font-size:14px;color:#c1cffb}
   section.s{padding-block:76px}
   .head{padding-right:44px;margin-bottom:32px}
   .eps,.notes,.svc{grid-template-columns:minmax(0,1fr)}
+  .tiers{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+  .tier.hot{order:-1}
   .ep,.ep:nth-child(-n+2){grid-column:auto}
   .ep svg,.ep:nth-child(-n+2) svg{height:190px}
   .wx .btn{margin-left:0;width:100%}
@@ -138,7 +159,7 @@ footer small{display:block;margin-top:56px;font-size:14px;color:#c1cffb}
 <a class="skip" href="#main">跳到正文</a>
 <header><div class="wrap">
   <a class="logo" href="#main"><canvas width="22" height="22" data-i="face"></canvas>克劳德真好用</a>
-  <nav aria-label="主导航"><a href="#videos">视频</a><a href="#notes">实战手记</a><a href="#services">服务</a></nav>
+  <nav aria-label="主导航"><a href="#videos">视频</a><a href="#notes">实战手记</a><a href="#members">会员计划</a><a href="#services">服务</a></nav>
   <a class="btn sm shop" href="https://shop.great-router.com/products">订阅商店</a>
   <a class="btn sm" href="https://www.douyin.com/user/MS4wLjABAAAAp8pkkA8xJzA9ig3g8M0Y7Q4G-Wb7HM5fuq8oXfedg-4">抖音关注</a>
 </div></header>
@@ -169,10 +190,25 @@ footer small{display:block;margin-top:56px;font-size:14px;color:#c1cffb}
   <div class="ask"><div><p>每次和 AI 聊完，先别急着关，问它一句：</p><q id="q">你现在最不自信的事情是什么？</q></div><button class="btn" type="button" data-copy="q">复制这句话</button></div>
 </div></section>
 
+<section class="s" id="members"><div class="wrap">
+  <div class="head"><h2>想自己上手，<br>我陪你走一段。</h2><p>先进粉丝群看看，需要有人带，再选下面的方式。</p></div>
+  <div class="tiers">
+    <article class="tier"><h3>普通会员</h3><strong>免费</strong><p>加入抖音粉丝群，和同路人交流，跟着公开的视频和手记自己学。</p>
+      <ul><li>抖音粉丝群</li><li>公开视频和手记</li></ul><a class="btn" href="https://www.douyin.com/user/MS4wLjABAAAAp8pkkA8xJzA9ig3g8M0Y7Q4G-Wb7HM5fuq8oXfedg-4">去抖音进群</a><small>主页点「群聊」就能看到入口</small></article>
+    <article class="tier hot"><h3>专属会员</h3><strong>¥999 <i>/ 30 天</i></strong><p>带着你的问题来，每周通一次电话，每次 1 小时，一对一解决。</p>
+      <ul><li>每周 1 次、每次 1 小时电话</li><li>一对一答疑与咨询</li><li>专属会员群和会员资料</li><li>商城订阅按会员价买</li></ul><a class="btn" href="https://shop.great-router.com/products/member-exclusive">开通专属会员</a><small>名额有限，在商城付款后加微信约时间</small></article>
+    <article class="tier"><h3>一对一陪跑</h3><strong>按需报价</strong><p>围绕你的目标和手上的项目，定一条适合你的路，一起过卡点。</p>
+      <ul><li>一起理清目标和问题</li><li>定制学习或项目方案</li><li>按进展持续调整</li></ul><a class="btn" href="#contact">聊聊陪跑</a><small>周期和安排，微信上商量</small></article>
+    <article class="tier"><h3>企业咨询</h3><strong>按小时</strong><p>结合你们的业务，看看 AI 工具和智能体能用在哪、怎么用。</p>
+      <ul><li>梳理业务和现有流程</li><li>讨论 AI 与智能体的用法</li><li>微信预约咨询时间</li></ul><a class="btn" href="#contact">预约咨询</a><small>加微信备注「企业咨询」</small></article>
+  </div>
+  <a class="strip" href="https://shop.great-router.com/products?brand=member"><span><b>只想便宜买订阅？</b>商城会员每月 ¥8 起，GPT Plus、Pro 按会员价买，还送主站额度或抵扣券。</span><em>看商城会员</em></a>
+</div></section>
+
 <section class="s" id="services"><div class="wrap">
-  <div class="head"><h2>想自己上手，<br>我陪你走一段。</h2></div>
+  <div class="head"><h2>工具和订阅，<br>也能帮你备齐。</h2></div>
   <div class="svc">
-    <a href="#contact"><canvas width="24" height="24" data-i="book"></canvas><h3>Codex / Claude 陪跑</h3><p>从安装到做出第一个能用的东西，按你手上的事情来教。</p><b>联系我聊聊</b></a>
+    <a href="https://shop.great-router.com/products/starter-pack"><canvas width="24" height="24" data-i="book"></canvas><h3>AI 新手启动包</h3><p>第一次用 AI，安装和订阅一次备齐，客服陪你弄好。</p><b>看看包含什么</b></a>
     <a href="#contact"><canvas width="24" height="24" data-i="mac"></canvas><h3>OpenClaw 部署</h3><p>装好、接入飞书、跑通自动化流程。杭州可以上门。</p><b>说说你的需求</b></a>
     <a href="https://shop.great-router.com/products"><canvas width="24" height="24" data-i="shop"></canvas><h3>AI 订阅商店</h3><p>ChatGPT、Claude 等订阅，质保和售后写在商品页上。</p><b>去商店看看</b></a>
   </div>
