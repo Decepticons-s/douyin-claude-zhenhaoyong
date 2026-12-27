@@ -50,9 +50,18 @@ main{position:relative;isolation:isolate}
 h1{font-size:clamp(42px,5.7vw,80px)}
 .hero p{font-size:18px;color:var(--soft);margin:24px 0 32px;max-width:26em}
 .cta{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
-#scene{position:absolute;right:0;bottom:0;height:100%;aspect-ratio:340/280;max-width:66vw;object-fit:contain;object-position:right bottom;image-rendering:pixelated;touch-action:pan-y}
+.art{position:absolute;right:0;bottom:0;height:100%;aspect-ratio:340/280;max-width:66vw;object-fit:contain;object-position:right bottom;image-rendering:pixelated;touch-action:pan-y}
 .tip{position:absolute;z-index:2;left:62%;bottom:24px;transform:translateX(-50%);background:var(--paper);border-radius:12px;padding:8px 16px;font-size:14px;color:var(--soft);white-space:nowrap}
-@media(hover:hover) and (pointer:fine){#scene{cursor:none}}
+@media(hover:hover) and (pointer:fine){.hero{cursor:none}}
+/* 放大镜：.plan 是整个首屏的蓝图版，只露出镜片里的圆；.ring 是镜框和手柄 */
+.plan{position:absolute;inset:-120px 0 -160px;z-index:3;pointer-events:none;clip-path:circle(0);color:transparent;
+  background:linear-gradient(#3052bc 2px,transparent 2px) 0 0/28px 28px,linear-gradient(90deg,#3052bc 2px,transparent 2px) 0 0/28px 28px,#1f3ea0}
+.plan .hero{position:absolute;inset:120px 0 160px;min-height:0}
+.plan h1{-webkit-text-stroke:2px #ebf1ff}
+.plan .hero p,.plan .link{color:#dfe7ff}
+.plan .btn{background:none;box-shadow:inset 0 0 0 2px #ebf1ff}
+.plan .tip{background:#1f3ea0;color:#dfe7ff;box-shadow:inset 0 0 0 2px #829eeb}
+.ring{position:absolute;left:0;top:0;z-index:4;pointer-events:none;image-rendering:pixelated}
 
 section.s{padding-block:112px}
 .head{max-width:620px;margin-bottom:44px}
@@ -108,7 +117,7 @@ footer small{display:block;margin-top:56px;font-size:14px;color:#c1cffb}
   .hero .wrap{margin-inline:auto}
   .hero .copy{padding-block:0 8px;max-width:none}
   .hero p{margin:18px 0 24px;font-size:17px}
-  #scene{position:static;display:block;width:100%;max-width:none;height:auto;margin-top:-12px}
+  .art{position:static;display:block;width:100%;max-width:none;height:auto;margin-top:-12px}
   .tip{display:none}
   section.s{padding-block:76px}
   .head{padding-right:44px;margin-bottom:32px}
@@ -132,7 +141,7 @@ footer small{display:block;margin-top:56px;font-size:14px;color:#c1cffb}
 <main id="main">
 <svg id="rail" aria-hidden="true"></svg>
 <section class="hero">
-  <canvas id="scene" width="340" height="280" role="img" aria-label="像素画：戴礼帽和墨镜的橙色方块侦探坐在山坡上用电脑，手里拿着放大镜"></canvas>
+  <canvas id="scene" class="art" width="340" height="280" role="img" aria-label="像素画：戴礼帽和墨镜的橙色方块侦探坐在山坡上用电脑，手里拿着放大镜"></canvas>
   <div class="wrap"><div class="copy">
     <h1>AI 背后的<br>门道，照一照<br>就清楚。</h1>
     <p>大模型为什么一个字一个字地蹦？Claude Code 怎么连着干一小时？我把弄明白的画成图、写成手记。</p>
@@ -264,29 +273,35 @@ function blueprint(src){
   const w=src.width,h=src.height,a=src.getContext('2d').getImageData(0,0,w,h).data,c=document.createElement('canvas');c.width=w;c.height=h;
   const g=c.getContext('2d'),o=g.createImageData(w,h),l=i=>a[i+3]?a[i]*.5+a[i+1]*.8+a[i+2]*.4:460;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,e=Math.max(x<w-1?Math.abs(l(i)-l(i+4)):0,y<h-1?Math.abs(l(i)-l(i+w*4)):0),grid=!(x%10)||!(y%10);
-    const k=e>95?[235,241,255]:e>45?[130,158,235]:grid?[48,82,188]:[31,62,160];o.data.set([...k,255],i)}
+    const k=e>95?[235,241,255]:e>45?[130,158,235]:grid?[48,82,188]:[31,62,160];o.data.set([...k,a[i+3]||e>45?255:0],i)}
   g.putImageData(o,0,0);return c;
 }
-const scene=$('#scene'),sg=scene.getContext('2d'),art=paint(),plan=blueprint(art);
-const lens={x:62,y:160,tx:62,ty:160,hand:false};
-function drawScene(){
-  const x=Math.round(lens.x),y=Math.round(lens.y),R=36;sg.clearRect(0,0,340,280);sg.drawImage(art,0,0);
-  for(let k=0;k<30;k++)pen(scene).r(x+25+k,y+25+k,7,7,k<4?K:k%6<3?'#7d5230':'#a56f42');
-  pen(scene).d(x,y,R+5,K);pen(scene).d(x,y,R+3,W);
-  for(let j=-R;j<=R;j++){const q=Math.sqrt(R*R-j*j)|0;sg.fillStyle='#1f3ea0';sg.fillRect(x-q,y+j,q*2+1,1);
-    const sx=Math.max(0,x-q),ex=Math.min(340,x+q+1),yy=y+j;if(ex>sx&&yy>=0&&yy<280)sg.drawImage(plan,sx,yy,ex-sx,1,sx,yy,ex-sx,1)}
-  pen(scene).r(x-24,y-22,10,3,'#ffffff');pen(scene).r(x-27,y-18,3,8,'#ffffff');
-}
-let seen=true,last=0;new IntersectionObserver(e=>{seen=e[0].isIntersecting}).observe(scene);
+const scene=$('#scene'),top0=$('.hero'),art=paint();scene.getContext('2d').drawImage(art,0,0);
+const R=36,C=46,S=112; // 镜片半径、镜心在镜框图里的位置、镜框图边长（像素画单位）
+const plan=document.createElement('div');plan.className='plan';plan.inert=true;plan.setAttribute('aria-hidden','true');
+const twin=top0.cloneNode(true);twin.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+twin.querySelector('.art').getContext('2d').drawImage(blueprint(art),0,0);plan.append(twin);
+const ring=document.createElement('canvas');ring.className='ring';ring.width=ring.height=S;ring.setAttribute('aria-hidden','true');
+{const p=pen(ring);for(let k=0;k<30;k++)p.r(C+25+k,C+25+k,7,7,k<4?K:k%6<3?'#7d5230':'#a56f42');
+ p.d(C,C,R+5,K);p.d(C,C,R+3,W);p.g.globalCompositeOperation='destination-out';p.d(C,C,R,K);p.g.globalCompositeOperation='source-over';
+ p.r(C-24,C-22,10,3,'#fff');p.r(C-27,C-18,3,8,'#fff')}
+top0.append(plan,ring);
+/* 位置用首屏内的屏幕像素；k 是一格像素画对应的屏幕像素 */
+const lens={x:0,y:0,tx:0,ty:0,hand:false,k:0};
+const box=()=>{const b=scene.getBoundingClientRect(),h=top0.getBoundingClientRect(),k=Math.min(b.width/340,b.height/280);return{h,k,ox:b.right-h.left-340*k,oy:b.bottom-h.top-280*k}};
+function rest(t){const b=box();lens.tx=b.ox+(62+Math.sin(t/2600)*14)*b.k;lens.ty=b.oy+(160+Math.sin(t/1700)*12)*b.k}
+function drawLens(){const {k}=lens,x=Math.round(lens.x/k)*k,y=Math.round(lens.y/k)*k;
+  ring.style.transform=`translate(${x-C*k}px,${y-C*k}px)`;plan.style.clipPath=`circle(${(R+1.5)*k}px at ${x+k/2}px ${y+120+k/2}px)`}
+function fit(){lens.k=box().k;ring.style.width=ring.style.height=S*lens.k+'px';if(!lens.hand){rest(0);lens.x=lens.tx;lens.y=lens.ty}drawLens()}
+let seen=true,last=0;const io=new IntersectionObserver(e=>{seen=e[0].isIntersecting});io.observe(top0);
 function tick(t){
-  if(seen&&t-last>30){last=t;
-    if(!lens.hand&&!still.matches){lens.tx=62+Math.sin(t/2600)*14;lens.ty=160+Math.sin(t/1700)*12}
-    const dx=lens.tx-lens.x,dy=lens.ty-lens.y;if(Math.abs(dx)+Math.abs(dy)>.6){lens.x+=dx*(lens.hand?.45:.06);lens.y+=dy*(lens.hand?.45:.06);drawScene()}}
+  if(seen&&t-last>15){const f=Math.min(3,(t-last)/30);last=t;if(!lens.hand&&!still.matches)rest(t);
+    const dx=lens.tx-lens.x,dy=lens.ty-lens.y,e=1-Math.pow(lens.hand?.45:.92,f);
+    if(Math.abs(dx)+Math.abs(dy)>.6){lens.x+=dx*e;lens.y+=dy*e;drawLens()}}
   requestAnimationFrame(tick)}
-scene.addEventListener('pointermove',e=>{const b=scene.getBoundingClientRect(),k=Math.min(b.width/340,b.height/280);
-  lens.hand=true;lens.tx=340-(b.right-e.clientX)/k;lens.ty=280-(b.bottom-e.clientY)/k});
-scene.addEventListener('pointerleave',()=>{lens.hand=false});
-drawScene();requestAnimationFrame(tick);
+top0.addEventListener('pointermove',e=>{const h=top0.getBoundingClientRect();lens.hand=true;lens.tx=e.clientX-h.left;lens.ty=e.clientY-h.top});
+top0.addEventListener('pointerleave',()=>{lens.hand=false;if(still.matches)rest(0)});
+const fo=new ResizeObserver(fit);fo.observe(top0);fit();requestAnimationFrame(tick);
 
 /* 小图标 */
 const icons={

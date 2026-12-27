@@ -9,4 +9,4 @@
 - **检查**：`node tools/check.cjs`，确认脚本没有语法错误、只链接允许的网站、站内锚点有效。
 - **部署**：推送 `main`，CI 通过后 `srv-deploy` 自动运行 `deploy.sh`，把文件放到主站的 `/srv/great-router/new-api/public/vibe/`。备份在 `/root/backups/douyin-claude-zhenhaoyong/`，留最近 10 份。回滚用 `git revert`。
 
-`/vibe/` 这个地址和访问地区限制由主站仓库 `great-router-home` 的 `new-api/nginx/default.conf` 管。
+`/vibe/` 这个地址由主站仓库 `great-router-home` 的 `new-api/nginx/default.conf` 管，那里也单独对中国大陆放开了它。
