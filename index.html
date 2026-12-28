@@ -387,6 +387,15 @@ const ro=new ResizeObserver(lay);ro.observe(main);
 document.querySelectorAll('[data-copy]').forEach(b=>{const label=b.textContent,src=document.getElementById(b.dataset.copy);
   b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(src.textContent);b.textContent='已复制'}catch{getSelection().selectAllChildren(src);b.textContent='已选中，请手动复制'}setTimeout(()=>b.textContent=label,2000)})});
 }
+/* 访问统计：向商城的计数地址发一次，不带身份信息。?from= 是来源标记，点去商城时一起带过去（说明在 great-router-shop 的 docs/go-live.md） */
+{
+  const q=new URLSearchParams(location.search).get('from'),from=/^[a-z0-9-]{1,20}$/.test(q||'')?q:'vibe';
+  document.querySelectorAll('a[href^="https://shop.great-router.com/"]').forEach(a=>{const u=new URL(a.href);u.searchParams.set('from',from);a.href=u.href});
+  const hit=(p,n)=>{if(!/bot|crawler|spider|headless/i.test(navigator.userAgent))fetch(`https://shop.great-router.com/_hit?f=${from}&n=${n}&p=${p}`,{mode:'no-cors',keepalive:true,credentials:'omit'}).catch(()=>{})};
+  let first=1;try{if(sessionStorage.getItem('gr_hit'))first=0;sessionStorage.setItem('gr_hit','1')}catch{}
+  hit('/vibe/',first);
+  document.querySelectorAll('[data-copy="wx"]').forEach(b=>b.addEventListener('click',()=>hit('/vibe/wechat',0)));
+}
 </script>
 </body>
 </html>
