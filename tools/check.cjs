@@ -4,7 +4,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 const html = readFileSync(path.join(__dirname, "../index.html"), "utf8");
 const problems = [];
-const allowed = new Set(["www.douyin.com", "shop.great-router.com", "www.great-router.com", "www.w3.org"]);
+const allowed = new Set(["www.douyin.com", "shop.great-router.com", "great-router.com", "www.w3.org"]);
 for (const [, host] of html.matchAll(/(?:https?:)?\/\/([a-z0-9-]+(?:\.[a-z0-9-]+)+)/gi)) if (!allowed.has(host)) problems.push(`链接到了 ${host}`);
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
 if (!scripts.length) problems.push("没有找到脚本");

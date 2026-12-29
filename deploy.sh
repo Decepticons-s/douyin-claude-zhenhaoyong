@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 把 HEAD 的 index.html 放到主站的 /vibe/。由 srv-deploy 在 main 更新后自动调用。
+# 把 HEAD 的 index.html 放到个人主页 https://great-router.com/。由 srv-deploy 在 main 更新后自动调用。
 # 退出 0 完成；75 主站暂时没响应，下一轮再试；其他算失败，并恢复旧文件。
 # 用法：./deploy.sh [--dry-run]
 set -euo pipefail
@@ -21,7 +21,7 @@ if cmp -s "$NEW" "$LIVE"; then echo "线上已是 $SHA 的内容"; exit 0; fi
 if [[ "${1:-}" == --dry-run ]]; then echo "会更新 $LIVE"; exit 0; fi
 
 BASE=http://127.0.0.1:$(sed -n 's/^WEB_PORT=//p' "$API/.env")
-curl -fs --max-time 10 -o /dev/null "$BASE/" || { echo "主站没有响应，稍后再试" >&2; exit 75; }
+curl -fs --max-time 10 -o /dev/null -H 'Host: great-router.com' "$BASE/" || { echo "个人主页没有响应，稍后再试" >&2; exit 75; }
 
 put() { install -d -m 755 "$(dirname "$LIVE")"; install -m 644 "$1" "$LIVE.deploy-tmp"; mv -f "$LIVE.deploy-tmp" "$LIVE"; }
 BK=
@@ -31,7 +31,7 @@ if [[ -e $LIVE ]]; then
   cp -p "$LIVE" "$BK"
 fi
 put "$NEW"
-if ! curl -fs --max-time 10 "$BASE/vibe/" | cmp -s - "$NEW"; then
+if ! curl -fs --max-time 10 -H 'Host: great-router.com' "$BASE/" | cmp -s - "$NEW"; then
   if [[ -n $BK ]]; then put "$BK"; else rm -f "$LIVE"; fi
   echo "页面检查失败，已恢复旧文件" >&2
   exit 1
